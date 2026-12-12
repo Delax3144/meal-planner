@@ -19,13 +19,14 @@ enum Unit {
 }
 
 model Ingredient {
-  id         Int                @id @default(autoincrement())
-  name       String             @unique
-  unit       Unit
-  isStaple   Boolean            @default(false)
-  isExcluded Boolean            @default(false)
-  createdAt  DateTime           @default(now())
-  recipes    RecipeIngredient[]
+  id            Int                @id @default(autoincrement())
+  name          String             @unique
+  unit          Unit
+  isStaple      Boolean            @default(false)
+  isExcluded    Boolean            @default(false)
+  createdAt     DateTime           @default(now())
+  recipes       RecipeIngredient[]
+  purchaseMarks PurchaseMark[]
 }
 
 model Recipe {
@@ -37,6 +38,7 @@ model Recipe {
   sourceUrl       String
   imageUrl        String?
   ingredients     RecipeIngredient[]
+  plannedDishes   PlannedDish[]
 }
 
 model RecipeIngredient {
@@ -47,4 +49,61 @@ model RecipeIngredient {
   ingredient   Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Restrict)
 
   @@id([recipeId, ingredientId])
+}
+
+enum PlanStatus {
+  PROPOSED
+  CHOSEN
+}
+
+enum MealType {
+  LUNCH
+  DINNER
+}
+
+model WeekPlan {
+  id        Int            @id @default(autoincrement())
+  weekStart DateTime       @db.Date
+  status    PlanStatus
+  createdAt DateTime       @default(now())
+  dishes    PlannedDish[]
+  slots     MealSlot[]
+  purchases PurchaseMark[]
+}
+
+model PlannedDish {
+  id         Int        @id @default(autoincrement())
+  weekPlanId Int
+  recipeId   Int
+  servings   Int
+  weekPlan   WeekPlan   @relation(fields: [weekPlanId], references: [id], onDelete: Cascade)
+  recipe     Recipe     @relation(fields: [recipeId], references: [id], onDelete: Restrict)
+  slots      MealSlot[]
+}
+
+model MealSlot {
+  id            Int          @id @default(autoincrement())
+  weekPlanId    Int
+  date          DateTime     @db.Date
+  mealType      MealType
+  plannedDishId Int?
+  skipped       Boolean      @default(false)
+  weekPlan      WeekPlan     @relation(fields: [weekPlanId], references: [id], onDelete: Cascade)
+  plannedDish   PlannedDish? @relation(fields: [plannedDishId], references: [id], onDelete: SetNull)
+
+  @@unique([weekPlanId, date, mealType])
+}
+
+model PurchaseMark {
+  weekPlanId   Int
+  ingredientId Int
+  weekPlan     WeekPlan   @relation(fields: [weekPlanId], references: [id], onDelete: Cascade)
+  ingredient   Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
+
+  @@id([weekPlanId, ingredientId])
+}
+
+model Settings {
+  id          Int @id @default(1)
+  peopleCount Int @default(2)
 }

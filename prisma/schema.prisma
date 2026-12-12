@@ -19,10 +19,32 @@ enum Unit {
 }
 
 model Ingredient {
-  id         Int      @id @default(autoincrement())
-  name       String   @unique
+  id         Int                @id @default(autoincrement())
+  name       String             @unique
   unit       Unit
-  isStaple   Boolean  @default(false)
-  isExcluded Boolean  @default(false)
-  createdAt  DateTime @default(now())
+  isStaple   Boolean            @default(false)
+  isExcluded Boolean            @default(false)
+  createdAt  DateTime           @default(now())
+  recipes    RecipeIngredient[]
+}
+
+model Recipe {
+  id              Int                @id @default(autoincrement())
+  title           String
+  steps           String[]
+  cookTimeMinutes Int
+  servings        Int
+  sourceUrl       String
+  imageUrl        String?
+  ingredients     RecipeIngredient[]
+}
+
+model RecipeIngredient {
+  recipeId     Int
+  ingredientId Int
+  quantity     Float
+  recipe       Recipe     @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  ingredient   Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Restrict)
+
+  @@id([recipeId, ingredientId])
 }

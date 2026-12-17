@@ -8,7 +8,10 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "smoke": "tsx scripts/smoke.ts"
+    "smoke": "tsx scripts/smoke.ts",
+    "check:recipes": "tsx scripts/import-recipes.ts --check",
+    "import:recipes": "tsx scripts/import-recipes.ts",
+    "export:ingredients": "tsx scripts/export-ingredients.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",

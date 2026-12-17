@@ -4,13 +4,15 @@ import { UserError } from "@/server/errors";
 // В таблице Settings всегда одна строка, с id = 1.
 const SETTINGS_ID = 1;
 
-/** Возвращает настройки. Если строки ещё нет, создаёт её со значениями из схемы. */
-export function getSettings() {
-  return prisma.settings.upsert({
-    where: { id: SETTINGS_ID },
-    update: {},
-    create: { id: SETTINGS_ID },
-  });
+const DEFAULT_PEOPLE_COUNT = 2;
+
+/**
+ * Возвращает настройки. Пока их не меняли, строки в базе может не быть.
+ * Создавать её здесь нельзя: показ страницы не должен ничего записывать.
+ */
+export async function getSettings(): Promise<{ peopleCount: number }> {
+  const settings = await prisma.settings.findUnique({ where: { id: SETTINGS_ID } });
+  return { peopleCount: settings?.peopleCount ?? DEFAULT_PEOPLE_COUNT };
 }
 
 /** Меняет количество людей. Уже составленные планы не пересчитываются. */
@@ -19,6 +21,14 @@ export async function updatePeopleCount(peopleCount: number): Promise<void> {
     where: { id: SETTINGS_ID },
     update: { peopleCount },
     create: { id: SETTINGS_ID, peopleCount },
+  });
+}
+
+/** Все ингредиенты для экрана настроек. */
+export function getIngredients() {
+  return prisma.ingredient.findMany({
+    select: { id: true, name: true, isExcluded: true },
+    orderBy: { name: "asc" },
   });
 }
 

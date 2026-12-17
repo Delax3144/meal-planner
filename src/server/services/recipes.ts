@@ -3,6 +3,20 @@ import { addDays, dateToIso, isoToDate } from "@/lib/dates";
 import type { RecipeForPlanning } from "@/lib/planner/types";
 import { prisma } from "@/lib/prisma";
 
+/** Все рецепты для списка, без состава и шагов. */
+export function getRecipes() {
+  return prisma.recipe.findMany({
+    select: {
+      id: true,
+      title: true,
+      cookTimeMinutes: true,
+      servings: true,
+      imageUrl: true,
+    },
+    orderBy: { title: "asc" },
+  });
+}
+
 /** Рецепт с составом для страницы рецепта или null, если его нет. */
 export function getRecipe(id: number) {
   return prisma.recipe.findUnique({

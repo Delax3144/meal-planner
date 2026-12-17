@@ -216,7 +216,7 @@ export default function UiPage() {
       </Section>
 
       <Section title="BottomNav">
-        <BottomNav activePath="/" />
+        <BottomNav activePath="/plan" />
         <BottomNav activePath="/recipes" />
       </Section>
     </main>

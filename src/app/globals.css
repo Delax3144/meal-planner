@@ -6,8 +6,8 @@
  * --color-primary → bg-primary, text-primary, border-primary.
  */
 @theme {
-  /* Шрифт всего приложения меняется только здесь. */
-  --font-sans: "Segoe UI", system-ui, sans-serif;
+  /* Шрифт приложения. Сам Noto Sans подключён в src/app/layout.tsx. */
+  --font-sans: var(--font-noto-sans), system-ui, sans-serif;
 
   /* Основной цвет: зелёный */
   --color-primary: #2f604d;
@@ -47,6 +47,9 @@
   --color-toggle-off-hover: #737f77;
   --color-toggle-off-pressed: #5a665f;
   --color-track: #dde9df;
+
+  /* Подложка под картинкой блюда */
+  --color-dish: #f5e7cf;
 
   /* Отключённые элементы */
   --color-disabled: #eff1ee;

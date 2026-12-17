@@ -1,0 +1,19 @@
+[
+  {
+    "slug": "chicken-rice",
+    "title": "Курица с рисом",
+    "cookTimeMinutes": 40,
+    "servings": 4,
+    "sourceUrl": "https://example.com/chicken-rice",
+    "ingredients": [
+      { "name": "Куриное филе", "unit": "G", "quantity": 600 },
+      { "name": "Рис", "unit": "G", "quantity": 300 },
+      { "name": "Морковь", "unit": "PCS", "quantity": 2 }
+    ],
+    "steps": [
+      "Нарежь курицу кубиками, морковь натри.",
+      "Обжарь курицу 5 минут, добавь морковь и жарь ещё 5 минут.",
+      "Добавь промытый рис и 600 мл воды, туши под крышкой 20 минут."
+    ]
+  }
+]

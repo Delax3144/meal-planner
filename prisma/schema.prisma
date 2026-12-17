@@ -31,6 +31,7 @@ model Ingredient {
 
 model Recipe {
   id              Int                @id @default(autoincrement())
+  slug            String             @unique // постоянное имя: "chicken-rice", по нему импорт находит рецепт
   title           String
   steps           String[]
   cookTimeMinutes Int

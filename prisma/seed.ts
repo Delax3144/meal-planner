@@ -7,6 +7,7 @@ import type { Unit } from "../src/generated/prisma/client";
 type SeedIngredient = { name: string; unit: Unit; isStaple?: boolean };
 
 type SeedRecipe = {
+  slug: string;
   title: string;
   steps: string[];
   cookTimeMinutes: number;
@@ -53,6 +54,7 @@ const PLACEHOLDER_URL = "https://example.com/placeholder";
 
 const recipes: SeedRecipe[] = [
   {
+    slug: "chicken-rice",
     title: "Курица с рисом",
     steps: [
       "Нарежь курицу кубиками, лук мелко, морковь натри.",
@@ -72,6 +74,7 @@ const recipes: SeedRecipe[] = [
     },
   },
   {
+    slug: "vegetable-omelette",
     title: "Омлет с овощами",
     steps: [
       "Нарежь лук, натри морковь и обжарь их на масле 5 минут.",
@@ -90,6 +93,7 @@ const recipes: SeedRecipe[] = [
     },
   },
   {
+    slug: "borscht",
     title: "Борщ",
     steps: [
       "Залей говядину 2,5 л воды и вари на слабом огне 60 минут.",
@@ -116,6 +120,7 @@ const recipes: SeedRecipe[] = [
     },
   },
   {
+    slug: "chicken-pasta-soup",
     title: "Куриный суп с макаронами",
     steps: [
       "Нарежь курицу кубиками, залей 2 л воды и вари 15 минут.",
@@ -135,6 +140,7 @@ const recipes: SeedRecipe[] = [
     },
   },
   {
+    slug: "beef-potato-stew",
     title: "Рагу из говядины с картофелем",
     steps: [
       "Нарежь говядину кубиками и обжарь на масле 10 минут.",
@@ -157,6 +163,7 @@ const recipes: SeedRecipe[] = [
     },
   },
   {
+    slug: "beef-pasta-bake",
     title: "Макаронная запеканка с фаршем",
     steps: [
       "Отвари макароны на 2 минуты меньше, чем указано на упаковке.",
@@ -178,6 +185,7 @@ const recipes: SeedRecipe[] = [
     },
   },
   {
+    slug: "pasta-bolognese",
     title: "Паста болоньезе",
     steps: [
       "Мелко нарежь лук, морковь и чеснок, обжарь на масле 5 минут.",
@@ -202,6 +210,7 @@ const recipes: SeedRecipe[] = [
     },
   },
   {
+    slug: "buckwheat-mushrooms",
     title: "Гречка с грибами",
     steps: [
       "Залей гречку 500 мл воды, посоли и вари под крышкой 15 минут.",
@@ -220,6 +229,7 @@ const recipes: SeedRecipe[] = [
     },
   },
   {
+    slug: "cutlets-mashed-potato",
     title: "Котлеты с картофельным пюре",
     steps: [
       "Поставь вариться нарезанный картофель на 20 минут.",
@@ -241,6 +251,7 @@ const recipes: SeedRecipe[] = [
     },
   },
   {
+    slug: "baked-salmon-potato",
     title: "Запечённый лосось с картофелем",
     steps: [
       "Нарежь картофель тонкими дольками, смешай с маслом и половиной соли.",
@@ -258,6 +269,7 @@ const recipes: SeedRecipe[] = [
     },
   },
   {
+    slug: "tuna-egg-salad",
     title: "Салат с тунцом и яйцом",
     steps: [
       "Свари яйца вкрутую за 10 минут и остуди.",
@@ -277,6 +289,7 @@ const recipes: SeedRecipe[] = [
     },
   },
   {
+    slug: "egg-fried-rice",
     title: "Жареный рис с яйцом и овощами",
     steps: [
       "Отвари рис 15 минут.",
@@ -329,23 +342,28 @@ async function main() {
       return { ingredientId, quantity };
     });
 
-    // upsert ищет только по уникальному полю, а title в схеме не уникален.
-    // Поэтому здесь то же самое вручную: ищем, затем обновляем или создаём.
+    // Ищем и по названию: у заглушек, созданных до появления slug, он временный.
     const existing = await prisma.recipe.findFirst({
-      where: { title: data.title, sourceUrl: PLACEHOLDER_URL },
+      where: {
+        OR: [
+          { slug: data.slug },
+          { title: data.title, sourceUrl: PLACEHOLDER_URL },
+        ],
+      },
     });
 
-    if (existing) {
+    if (!existing) {
+      await prisma.recipe.create({
+        data: { ...data, ingredients: { create: links } },
+      });
+    } else if (existing.sourceUrl === PLACEHOLDER_URL) {
       await prisma.recipe.update({
         where: { id: existing.id },
         // Старые строки состава удаляем и записываем заново.
         data: { ...data, ingredients: { deleteMany: {}, create: links } },
       });
-    } else {
-      await prisma.recipe.create({
-        data: { ...data, ingredients: { create: links } },
-      });
     }
+    // Иначе под этим slug уже импортирован настоящий рецепт: его не трогаем.
   }
 
   console.log(

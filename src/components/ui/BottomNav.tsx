@@ -6,15 +6,13 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/cn";
 
 const ITEMS = [
-  { href: "/", label: "План", icon: Calendar },
+  { href: "/plan", label: "План", icon: Calendar },
   { href: "/shopping", label: "Покупки", icon: ShoppingBasket },
   { href: "/recipes", label: "Рецепты", icon: BookOpen },
   { href: "/settings", label: "Настройки", icon: Settings },
 ] as const;
 
 function isActive(href: string, pathname: string): boolean {
-  // С "/" начинается любой адрес, поэтому главную сравниваем целиком.
-  if (href === "/") return pathname === "/";
   // Страница одного рецепта /recipes/5 тоже относится к «Рецептам».
   return pathname === href || pathname.startsWith(`${href}/`);
 }

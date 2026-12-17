@@ -11,7 +11,7 @@ export function Checkbox({ children, className, ...props }: CheckboxProps) {
   return (
     <label
       className={cn(
-        "flex min-h-11 cursor-pointer items-center gap-3 text-body has-disabled:cursor-default has-disabled:text-disabled-text",
+        "flex min-h-11 cursor-pointer items-center gap-3 py-2 text-body has-disabled:cursor-default has-disabled:text-disabled-text",
         className,
       )}
     >

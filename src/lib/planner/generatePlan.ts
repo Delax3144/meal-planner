@@ -1,19 +1,21 @@
+import {
+  countMeals,
+  filterAvailable,
+  isLongRecipe,
+  MAX_LONG_RECIPES,
+  shuffle,
+} from "./rules";
 import type {
   MealType,
   PlanInput,
   PlannedDishDraft,
   RandomFn,
-  RecipeForPlanning,
   SlotDraft,
   WeekPlanDraft,
 } from "./types";
 
 const DAYS_IN_WEEK = 7;
 const MEAL_TYPES: MealType[] = ["LUNCH", "DINNER"];
-
-/** Рецепт от 60 минут считаем долгим, таких в неделе не больше одного. */
-const LONG_RECIPE_MINUTES = 60;
-const MAX_LONG_RECIPES = 1;
 
 /** Сколько раз пробуем собрать план на каждый запрошенный вариант. */
 const ATTEMPTS_PER_VARIANT = 10;
@@ -33,17 +35,28 @@ export function generatePlan(
   let nextFreeSlot = 0;
   let longRecipeCount = 0;
 
-  // Каждый рецепт встречается в списке один раз, поэтому повторов не будет.
-  for (const recipe of shuffle(getCandidates(input), random)) {
+  // Кандидаты в случайном порядке. Взятый рецепт из списка убираем,
+  // поэтому повторов за неделю не будет.
+  let candidates = shuffle(
+    filterAvailable(input.recipes, input.lastWeekRecipeIds),
+    random,
+  );
+
+  while (nextFreeSlot < slots.length) {
     const slotsLeft = slots.length - nextFreeSlot;
-    if (slotsLeft === 0) break; // неделя заполнена
 
-    const isLong = recipe.cookTimeMinutes >= LONG_RECIPE_MINUTES;
-    if (isLong && longRecipeCount >= MAX_LONG_RECIPES) continue;
+    const canAddLong = longRecipeCount < MAX_LONG_RECIPES;
+    const allowed = candidates.filter(
+      (recipe) => canAddLong || !isLongRecipe(recipe),
+    );
+    // Сначала ищем блюдо, которое помещается целиком.
+    // Если такого нет, берём первое и готовим его меньше.
+    const recipe =
+      allowed.find((item) => countMeals(item, peopleCount) <= slotsLeft) ??
+      allowed[0];
+    if (!recipe) break; // рецепты закончились, остальные приёмы пустые
 
-    // Если до конца недели приёмов меньше, чем нужно блюду, готовим меньше.
     const meals = Math.min(countMeals(recipe, peopleCount), slotsLeft);
-
     const dishIndex = dishes.length;
     const slotIndexes: number[] = [];
     for (let i = 0; i < meals; i++) {
@@ -58,7 +71,8 @@ export function generatePlan(
       servings: meals * peopleCount,
       slotIndexes,
     });
-    if (isLong) longRecipeCount++;
+    if (isLongRecipe(recipe)) longRecipeCount++;
+    candidates = candidates.filter((item) => item.id !== recipe.id);
   }
 
   return { dishes, slots, emptySlotCount: slots.length - nextFreeSlot };
@@ -99,29 +113,6 @@ function createEmptySlots(): SlotDraft[] {
     }
   }
   return slots;
-}
-
-/** Рецепты, которые вообще можно брать на эту неделю. */
-function getCandidates(input: PlanInput): RecipeForPlanning[] {
-  const lastWeek = new Set(input.lastWeekRecipeIds);
-  return input.recipes.filter(
-    (recipe) => !recipe.hasExcludedIngredient && !lastWeek.has(recipe.id),
-  );
-}
-
-/** На сколько приёмов хватит блюда: 3 порции на двоих → 2 приёма (4 порции). */
-function countMeals(recipe: RecipeForPlanning, peopleCount: number): number {
-  return Math.max(1, Math.ceil(recipe.servings / peopleCount));
-}
-
-/** Перемешивает копию массива (алгоритм Фишера — Йетса). */
-function shuffle<T>(items: T[], random: RandomFn): T[] {
-  const result = [...items];
-  for (let i = result.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [result[i], result[j]] = [result[j], result[i]];
-  }
-  return result;
 }
 
 /** Строка-отпечаток плана: у одинаковых планов она совпадает. */

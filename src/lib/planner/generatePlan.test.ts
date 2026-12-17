@@ -137,7 +137,29 @@ describe("generatePlan", () => {
     }
   });
 
-  it("уменьшает порции последнего блюда, если неделя заканчивается", () => {
+  it("в конце недели сначала ищет блюдо, которое помещается целиком", () => {
+    // 6 приёмов + 6 приёмов, остаётся 2: третье большое блюдо не влезает,
+    // а рецепт 4 на 2 приёма подходит целиком.
+    const recipes = [
+      recipe(1, { servings: 12 }),
+      recipe(2, { servings: 12 }),
+      recipe(3, { servings: 12 }),
+      recipe(4, { servings: 4 }),
+    ];
+    let checked = 0;
+    for (const seed of SEEDS) {
+      const plan = generatePlan(input(recipes), createSeededRandom(seed));
+      // Если рецепт 4 выпал раньше, проверять нечего: к концу он уже занят.
+      if (recipeIds(plan).slice(0, 2).includes(4)) continue;
+
+      expect(recipeIds(plan)[2]).toBe(4);
+      expect(plan.dishes.map((dish) => dish.servings)).toEqual([12, 12, 4]);
+      checked++;
+    }
+    expect(checked).toBeGreaterThan(0);
+  });
+
+  it("уменьшает порции последнего блюда, если целиком ничего не помещается", () => {
     // Каждое блюдо на 5 приёмов: 5 + 5 + 4, третьему одного не хватает.
     const recipes = [1, 2, 3].map((id) => recipe(id, { servings: 10 }));
     const plan = generatePlan(input(recipes));

@@ -1,26 +1,135 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * Design tokens: единственное место, где записаны цвета, шрифт и размеры.
+ * Из каждой переменной Tailwind сам делает классы:
+ * --color-primary → bg-primary, text-primary, border-primary.
+ */
+@theme {
+  /* Шрифт всего приложения меняется только здесь. */
+  --font-sans: "Segoe UI", system-ui, sans-serif;
+
+  /* Основной цвет: зелёный */
+  --color-primary: #2f604d;
+  --color-primary-hover: #224d3c;
+  --color-primary-pressed: #163b2d;
+  --color-primary-soft: #ebf3ec;
+  /* Едва заметный зелёный фон под курсором и при нажатии */
+  --color-primary-tint: #f0f6f1;
+  --color-primary-tint-pressed: #ddece1;
+
+  /* Второй цвет: терракотовый */
+  --color-secondary: #b54c32;
+  --color-secondary-hover: #a23f27;
+  --color-secondary-pressed: #86321f;
+  --color-secondary-soft: #faebe4;
+  --color-secondary-soft-hover: #f9dcd1;
+  --color-secondary-soft-pressed: #f2c2ae;
+  --color-secondary-tint: #fff5f0;
+
+  /* Фон, карточки, линии */
+  --color-background: #faf7f1;
+  --color-surface: #ffffff;
+  --color-border: #dfe4de;
+  --color-border-hover: #a9c6b3;
+  --color-divider: #e8ebe7;
+
+  /* Текст */
+  --color-text: #252e29;
+  --color-muted: #656b65;
+  --color-on-primary: #ffffff;
+
+  /* Поля и переключатели */
+  --color-input-border: #879088;
+  --color-input-border-hover: #537d65;
+  --color-checkbox-border: #778278;
+  --color-toggle-off: #818a82;
+  --color-toggle-off-hover: #737f77;
+  --color-toggle-off-pressed: #5a665f;
+  --color-track: #dde9df;
+
+  /* Отключённые элементы */
+  --color-disabled: #eff1ee;
+  --color-disabled-control: #cdd2ce;
+  --color-disabled-text: #949a95;
+
+  /* Сообщения */
+  --color-success: #387549;
+  --color-warning: #da9229;
+  --color-danger: #b9393e;
+
+  /* Текст: один класс задаёт размер, высоту строки и жирность */
+  --text-h1: 2rem;
+  --text-h1--line-height: 2.5rem;
+  --text-h1--font-weight: 700;
+  --text-h1--letter-spacing: -0.03125em;
+  --text-h2: 1.5rem;
+  --text-h2--line-height: 2rem;
+  --text-h2--font-weight: 700;
+  --text-h3: 1.25rem;
+  --text-h3--line-height: 1.75rem;
+  --text-h3--font-weight: 600;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5rem;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.25rem;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
+  --text-caption--font-weight: 600;
+
+  /* Шаг отступов 4px: p-1 = 4, p-2 = 8, p-3 = 12, p-4 = 16, p-6 = 24, p-8 = 32 */
+  --spacing: 0.25rem;
+
+  /* Скругления 8 / 12 / 16 / 24, полностью круглое: rounded-full */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+
+  /* Тени */
+  --shadow-low: 0 2px 6px rgb(37 46 41 / 0.08);
+  --shadow-medium: 0 4px 12px rgb(37 46 41 / 0.12);
+  --shadow-high: 0 8px 24px rgb(37 46 41 / 0.16);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/*
+ * hover и active работают как обычно, но ещё включаются атрибутом data-state.
+ * Он нужен только витрине /ui, чтобы показать все состояния сразу.
+ */
+@custom-variant hover {
+  @media (hover: hover) {
+    &:hover {
+      @slot;
+    }
+  }
+  &[data-state="hover"] {
+    @slot;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@custom-variant active {
+  &:active {
+    @slot;
+  }
+  &[data-state="pressed"] {
+    @slot;
+  }
+}
+
+@layer base {
+  body {
+    background-color: var(--color-background);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+  }
+
+  /* Рамка видна при переходе клавишей Tab, а при касании не появляется. */
+  :focus-visible {
+    outline: 2px solid var(--color-secondary);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
 }

@@ -44,7 +44,7 @@ model Recipe {
 model RecipeIngredient {
   recipeId     Int
   ingredientId Int
-  quantity     Float
+  quantity     Float // количество на ВСЕ порции рецепта (Recipe.servings), а не на одну
   recipe       Recipe     @relation(fields: [recipeId], references: [id], onDelete: Cascade)
   ingredient   Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Restrict)
 

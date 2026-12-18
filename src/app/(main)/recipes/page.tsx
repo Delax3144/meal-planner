@@ -1,13 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
-import { CookTime } from "@/components/CookTime";
-import { DishImage } from "@/components/DishImage";
-import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { getRecipes } from "@/server/services/recipes";
+import { RecipeCatalog } from "./RecipeCatalog";
 
 export const metadata: Metadata = { title: "Рецепты" };
 
@@ -17,15 +14,7 @@ export default function RecipesPage() {
   return (
     <>
       <PageHeader title="Рецепты" />
-      <Suspense
-        fallback={
-          <>
-            <Skeleton className="h-24" />
-            <Skeleton className="h-24" />
-            <Skeleton className="h-24" />
-          </>
-        }
-      >
+      <Suspense fallback={<CatalogSkeleton />}>
         <RecipeList />
       </Suspense>
     </>
@@ -41,25 +30,25 @@ async function RecipeList() {
       <EmptyState title="Рецептов пока нет" text="Добавь их командой npm run import:recipes." />
     );
   }
+  return <RecipeCatalog recipes={recipes} />;
+}
 
+/** Повторяет форму каталога, чтобы при загрузке ничего не прыгало. */
+function CatalogSkeleton() {
   return (
-    <ul className="flex flex-col gap-3">
-      {recipes.map(({ id, title, cookTimeMinutes, servings, imageUrl }) => (
-        <li key={id}>
-          <Link href={`/recipes/${id}`} className="block rounded-lg">
-            <Card interactive className="flex items-center gap-3">
-              <DishImage imageUrl={imageUrl} />
-              <div className="flex min-w-0 flex-col gap-1">
-                <h2 className="text-body font-semibold">{title}</h2>
-                <p className="flex items-center gap-3 text-small text-muted">
-                  <CookTime minutes={cookTimeMinutes} />
-                  Порций: {servings}
-                </p>
-              </div>
-            </Card>
-          </Link>
-        </li>
-      ))}
-    </ul>
+    <>
+      <Skeleton className="h-12" />
+      <div className="flex gap-2 overflow-hidden py-1">
+        {["w-16", "w-32", "w-28", "w-20"].map((width) => (
+          <Skeleton key={width} className={`h-11 shrink-0 rounded-full ${width}`} />
+        ))}
+      </div>
+      <Skeleton className="h-5 w-24" />
+      <div className="grid grid-cols-2 gap-3">
+        {Array.from({ length: 6 }, (_, index) => (
+          <Skeleton key={index} className="h-64" />
+        ))}
+      </div>
+    </>
   );
 }

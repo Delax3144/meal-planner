@@ -1,6 +1,8 @@
 // Типы планировщика. Они намеренно не зависят от Prisma: логика плана ничего
 // не знает о базе, поэтому её легко тестировать на обычных объектах.
 
+import type { Category, Protein } from "../recipes/types";
+
 export type MealType = "LUNCH" | "DINNER";
 
 /** Всё, что планировщику нужно знать о рецепте. */
@@ -11,6 +13,16 @@ export type RecipeForPlanning = {
   servings: number;
   /** true, если в составе есть хотя бы один исключённый ингредиент. */
   hasExcludedIngredient: boolean;
+  category: Category;
+  protein: Protein;
+  isFavorite: boolean;
+};
+
+/** Пожелания из настроек. */
+export type Preferences = {
+  /** null — без ограничения. */
+  maxCookTimeMinutes: number | null;
+  excludedProteins: Protein[];
 };
 
 export type PlanInput = {
@@ -18,6 +30,7 @@ export type PlanInput = {
   peopleCount: number;
   /** id рецептов из выбранного плана прошлой недели: их не повторяем. */
   lastWeekRecipeIds: number[];
+  preferences: Preferences;
 };
 
 /** Блюдо в плане: что готовим, на сколько порций и в какие приёмы едим. */

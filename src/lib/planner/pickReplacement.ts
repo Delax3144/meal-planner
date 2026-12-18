@@ -3,9 +3,9 @@ import {
   filterAvailable,
   isLongRecipe,
   MAX_LONG_RECIPES,
-  shuffle,
+  shuffleRecipes,
 } from "./rules";
-import type { RandomFn, RecipeForPlanning } from "./types";
+import type { Preferences, RandomFn, RecipeForPlanning } from "./types";
 
 export type ReplacementInput = {
   recipes: RecipeForPlanning[];
@@ -16,6 +16,7 @@ export type ReplacementInput = {
   forbiddenRecipeIds: number[];
   /** Сколько долгих рецептов в плане, не считая заменяемого блюда. */
   otherLongRecipeCount: number;
+  preferences: Preferences;
 };
 
 /** Выбирает случайную замену блюду или null, если подходящих рецептов нет. */
@@ -24,8 +25,8 @@ export function pickReplacement(
   random: RandomFn = Math.random,
 ): RecipeForPlanning | null {
   const canAddLong = input.otherLongRecipeCount < MAX_LONG_RECIPES;
-  const candidates = shuffle(
-    filterAvailable(input.recipes, input.forbiddenRecipeIds),
+  const candidates = shuffleRecipes(
+    filterAvailable(input.recipes, input.forbiddenRecipeIds, input.preferences),
     random,
   ).filter((recipe) => canAddLong || !isLongRecipe(recipe));
 

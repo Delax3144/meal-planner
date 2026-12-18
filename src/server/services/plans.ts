@@ -55,7 +55,7 @@ export async function generateWeekPlans(weekStart: string): Promise<number> {
     throw new UserError("Неделя должна начинаться с понедельника");
   }
   const weekStartDate = isoToDate(weekStart);
-  const { peopleCount } = await getSettings();
+  const { peopleCount, preferences } = await getSettings();
 
   return prisma.$transaction(async (tx) => {
     await assertNoChosenPlan(tx, weekStartDate);
@@ -66,12 +66,15 @@ export async function generateWeekPlans(weekStart: string): Promise<number> {
     const variants = generateVariants({
       recipes: await loadRecipesForPlanning(tx),
       peopleCount,
+      preferences,
       lastWeekRecipeIds: await loadLastWeekRecipeIds(tx, weekStartDate),
     }).filter((variant) => variant.dishes.length > 0);
 
     if (variants.length === 0) {
       // Ошибка отменяет транзакцию, поэтому старые варианты не пропадут.
-      throw new UserError("Нет подходящих рецептов для этой недели");
+      throw new UserError(
+        "Нет подходящих рецептов. Ослабь ограничения в настройках и попробуй ещё раз",
+      );
     }
 
     for (const variant of variants) {
@@ -101,7 +104,7 @@ export async function choosePlan(planId: number): Promise<void> {
 
 /** Меняет блюдо на другое случайное. Приёмы в календаре остаются те же. */
 export async function swapDish(plannedDishId: number): Promise<void> {
-  const { peopleCount } = await getSettings();
+  const { peopleCount, preferences } = await getSettings();
 
   await prisma.$transaction(async (tx) => {
     const dish = await tx.plannedDish.findUnique({
@@ -121,6 +124,7 @@ export async function swapDish(plannedDishId: number): Promise<void> {
       recipes: await loadRecipesForPlanning(tx),
       peopleCount,
       meals,
+      preferences,
       forbiddenRecipeIds: [
         ...weekPlan.dishes.map((item) => item.recipeId),
         ...(await loadLastWeekRecipeIds(tx, weekPlan.weekStart)),

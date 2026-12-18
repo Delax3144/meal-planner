@@ -5,23 +5,35 @@ type ButtonVariant = "primary" | "secondary" | "ghost";
 
 const VARIANTS: Record<ButtonVariant, string> = {
   primary:
-    "bg-primary text-on-primary enabled:hover:bg-primary-hover enabled:active:bg-primary-pressed disabled:bg-disabled",
+    "bg-primary text-on-primary not-disabled:hover:bg-primary-hover not-disabled:active:bg-primary-pressed disabled:bg-disabled",
   secondary:
-    "border-[1.5px] border-secondary bg-surface text-secondary enabled:hover:border-secondary-hover enabled:hover:bg-secondary-tint enabled:hover:text-secondary-hover enabled:active:border-secondary-pressed enabled:active:bg-secondary-soft-hover enabled:active:text-secondary-pressed disabled:border-border",
+    "border-[1.5px] border-secondary bg-surface text-secondary not-disabled:hover:border-secondary-hover not-disabled:hover:bg-secondary-tint not-disabled:hover:text-secondary-hover not-disabled:active:border-secondary-pressed not-disabled:active:bg-secondary-soft-hover not-disabled:active:text-secondary-pressed disabled:border-border",
   ghost:
-    "text-primary enabled:hover:bg-primary-tint enabled:hover:text-primary-hover enabled:active:bg-primary-tint-pressed enabled:active:text-primary-pressed",
+    "text-primary not-disabled:hover:bg-primary-tint not-disabled:hover:text-primary-hover not-disabled:active:bg-primary-tint-pressed not-disabled:active:text-primary-pressed",
 };
 
-type ButtonProps = ComponentProps<"button"> & {
-  variant?: ButtonVariant;
-  icon?: ReactNode;
-  fullWidth?: boolean;
-};
+type ButtonStyle = { variant?: ButtonVariant; fullWidth?: boolean; className?: string };
+
+type ButtonProps = ComponentProps<"button"> & ButtonStyle & { icon?: ReactNode };
+
+/** Вид кнопки отдельно от тега: им пользуются и ссылки, которые выглядят как кнопки. */
+export function buttonClasses({
+  variant = "primary",
+  fullWidth = false,
+  className,
+}: ButtonStyle = {}): string {
+  return cn(
+    "inline-flex min-h-12 items-center justify-center gap-2 rounded-md px-6 text-body font-semibold transition-colors disabled:text-disabled-text [&_svg]:size-5 [&_svg]:shrink-0",
+    VARIANTS[variant],
+    fullWidth && "w-full",
+    className,
+  );
+}
 
 export function Button({
-  variant = "primary",
+  variant,
   icon,
-  fullWidth = false,
+  fullWidth,
   type = "button",
   className,
   children,
@@ -30,12 +42,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={cn(
-        "inline-flex min-h-12 items-center justify-center gap-2 rounded-md px-6 text-body font-semibold transition-colors disabled:text-disabled-text [&_svg]:size-5 [&_svg]:shrink-0",
-        VARIANTS[variant],
-        fullWidth && "w-full",
-        className,
-      )}
+      className={buttonClasses({ variant, fullWidth, className })}
       {...props}
     >
       {icon}

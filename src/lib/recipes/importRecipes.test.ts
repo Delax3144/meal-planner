@@ -28,6 +28,14 @@ describe("parseRecipes", () => {
     expect(recipes).toHaveLength(1);
   });
 
+  it("принимает категорию и главный продукт, но не требует их", () => {
+    const { recipes, errors } = parseRecipes([
+      { ...validRecipe, category: "SOUP", protein: "FISH" },
+    ]);
+    expect(errors).toEqual([]);
+    expect(recipes[0]).toMatchObject({ category: "SOUP", protein: "FISH" });
+  });
+
   it("один плохой рецепт не мешает остальным", () => {
     const { recipes, errors } = parseRecipes([
       { ...validRecipe, slug: "bad", servings: 3 },
@@ -44,6 +52,8 @@ describe("parseRecipes", () => {
     ["два шага", { steps: ["Раз", "Два"] }],
     ["одиннадцать шагов", { steps: Array(11).fill("Шаг") }],
     ["slug с пробелом", { slug: "chicken rice" }],
+    ["неизвестная категория", { category: "DESSERT" }],
+    ["неизвестный продукт", { protein: "TOFU" }],
     ["лишнее поле", { calories: 500 }],
   ])("отклоняет: %s", (_, change) => {
     const { recipes, errors } = parseRecipes([{ ...validRecipe, ...change }]);

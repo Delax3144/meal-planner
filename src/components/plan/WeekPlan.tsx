@@ -8,12 +8,17 @@ import { formatDay, formatWeekday } from "@/lib/format";
 import type { DayView, MealView } from "@/lib/planner/planView";
 import { MealLabel } from "./MealLabel";
 import { SwapButton } from "./SwapButton";
+import { TodayMeals } from "./TodayMeals";
 
 type WeekPlanProps = { days: DayView[]; today: string };
 
 export function WeekPlan({ days, today }: WeekPlanProps) {
+  const todayMeals = days.find((day) => day.date === today)?.meals;
+
   return (
     <>
+      {todayMeals && <TodayMeals today={today} meals={todayMeals} />}
+
       {/* Обычные ссылки на якоря: браузер сам прокрутит страницу к нужному дню. */}
       <nav aria-label="Дни недели" className="grid grid-cols-7 gap-1">
         {days.map(({ date }) => (
@@ -30,7 +35,7 @@ export function WeekPlan({ days, today }: WeekPlanProps) {
       </nav>
 
       {days.map(({ date, meals }) => (
-        <Card key={date} id={`day-${date}`} className="scroll-mt-4">
+        <Card key={date} id={`day-${date}`} className="scroll-mt-18">
           <div className="flex items-baseline justify-between gap-2">
             <h2 className="text-h3">{formatWeekday(date, "long")}</h2>
             <p className="text-small text-muted">{formatDay(date)}</p>

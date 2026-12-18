@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { generatePlan, generateVariants } from "./generatePlan";
 import { createSeededRandom } from "./seededRandom";
-import type { PlanInput, RecipeForPlanning, WeekPlanDraft } from "./types";
+import type { PlanInput, Preferences, RecipeForPlanning, WeekPlanDraft } from "./types";
 
 // Случайный план проверяем на многих seed: один удачный мог бы скрыть ошибку.
 const SEEDS = Array.from({ length: 200 }, (_, i) => i);
+
+const NO_LIMITS: Preferences = { maxCookTimeMinutes: null, excludedProteins: [] };
 
 function recipe(
   id: number,
@@ -15,6 +17,9 @@ function recipe(
     cookTimeMinutes: 30,
     servings: 4,
     hasExcludedIngredient: false,
+    category: "MAIN",
+    protein: "VEGETARIAN",
+    isFavorite: false,
     ...changes,
   };
 }
@@ -23,7 +28,13 @@ function input(
   recipes: RecipeForPlanning[],
   changes: Partial<PlanInput> = {},
 ): PlanInput {
-  return { recipes, peopleCount: 2, lastWeekRecipeIds: [], ...changes };
+  return {
+    recipes,
+    peopleCount: 2,
+    lastWeekRecipeIds: [],
+    preferences: NO_LIMITS,
+    ...changes,
+  };
 }
 
 function recipeIds(plan: WeekPlanDraft): number[] {
@@ -126,6 +137,55 @@ describe("generatePlan", () => {
       input([recipe(1, { hasExcludedIngredient: true }), recipe(2)]),
     );
     expect(recipeIds(plan)).toEqual([2]);
+  });
+
+  it("не берёт рецепты дольше лимита, ровно лимит подходит", () => {
+    const recipes = [
+      recipe(1, { cookTimeMinutes: 30 }),
+      recipe(2, { cookTimeMinutes: 31 }),
+    ];
+    const preferences = { ...NO_LIMITS, maxCookTimeMinutes: 30 };
+    expect(recipeIds(generatePlan(input(recipes, { preferences })))).toEqual([1]);
+  });
+
+  it("не берёт исключённые виды мяса, а с ними и смешанные блюда", () => {
+    const recipes = [
+      recipe(1, { protein: "PORK" }),
+      recipe(2, { protein: "MIXED" }),
+      recipe(3, { protein: "CHICKEN" }),
+    ];
+    const preferences: Preferences = { ...NO_LIMITS, excludedProteins: ["PORK"] };
+    expect(recipeIds(generatePlan(input(recipes, { preferences })))).toEqual([3]);
+    expect(generatePlan(input(recipes)).dishes).toHaveLength(3);
+  });
+
+  it("любимый рецепт становится первым вдвое чаще остальных", () => {
+    // Веса 2 + 1 + 1 + 1: ждём 2/5 = 40% вместо обычных 25%.
+    const recipes = [recipe(1, { isFavorite: true }), recipe(2), recipe(3), recipe(4)];
+    const runs = 2000;
+    let favoriteFirst = 0;
+    for (let seed = 0; seed < runs; seed++) {
+      const plan = generatePlan(input(recipes), createSeededRandom(seed));
+      if (plan.dishes[0].recipeId === 1) favoriteFirst++;
+    }
+    expect(favoriteFirst / runs).toBeGreaterThan(0.36);
+    expect(favoriteFirst / runs).toBeLessThan(0.44);
+  });
+
+  it("ставит хотя бы один суп, если он доступен", () => {
+    const recipes = [...variedRecipes, recipe(13, { category: "SOUP" })];
+    for (const seed of SEEDS) {
+      const plan = generatePlan(input(recipes), createSeededRandom(seed));
+      expect(recipeIds(plan)).toContain(13);
+      expect(plan.emptySlotCount).toBe(0);
+    }
+  });
+
+  it("обходится без супа, если единственный суп был на прошлой неделе", () => {
+    const recipes = [...variedRecipes, recipe(13, { category: "SOUP" })];
+    const plan = generatePlan(input(recipes, { lastWeekRecipeIds: [13] }));
+    expect(recipeIds(plan)).not.toContain(13);
+    expect(plan.emptySlotCount).toBe(0);
   });
 
   it("не повторяет рецепты в течение недели", () => {

@@ -22,7 +22,7 @@ export default function ShoppingPage({ searchParams }: PageProps<"/shopping">) {
       fallback={
         <>
           <Skeleton className="h-20" />
-          <Skeleton className="h-11" />
+          <Skeleton className="h-13 rounded-full" />
           <Skeleton className="h-96" />
         </>
       }

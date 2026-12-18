@@ -1,23 +1,26 @@
 # Промпт для картинок
 
 Отправляй в том же чате, где ChatGPT сделал рецепты: он сам возьмёт блюдо из JSON.
-К первому сообщению приложи `Table-for-Two.png`, чтобы он повторил стиль.
-Готовый файл назови по `slug` и положи в `public/recipes/`, например `chicken-rice.png`.
+Готовый файл положи в `public/recipes/`. Имя файла — `slug` рецепта, например `mushroom-soup.png`.
+
+Первое сообщение:
 
 ```text
-Now create an image for recipe number 1 from your JSON. Make only one image.
+New image style for all recipes: a realistic food photo. Forget the flat illustration style.
 
-Match the style of the plate of pasta in the attached style guide: flat food illustration, clean shapes, soft simple shading, not a photo.
-Square 1024x1024. One round white plate or bowl with a thin dark green rim, seen directly from above, centered, filling about 80% of the image, nothing cropped.
-Background: one solid colour #F5E7CF.
-Show the finished dish with its main ingredients clearly visible.
-No text, no logos, no hands, no cutlery, no napkins.
+Create an image for recipe number 1 from batch-01.json. Make only one image.
+
+Photo: the finished dish, home-cooked, served on a ceramic plate or in a bowl on a light wooden kitchen table. Softly blurred home kitchen in the background. Natural daylight from a window on the left. Camera at about 45 degrees. Appetizing, natural colours, real textures, slightly imperfect like real home food.
+Show only ingredients that are in the recipe.
+Square 1024x1024. The dish is centred and fills about 70% of the image, nothing important near the edges.
+Keep the same table, light and camera angle in every image.
+No text, no logos, no hands, no people.
 
 After the image, write the slug of this recipe.
 ```
 
-Для следующих рецептов меняй только номер:
+Для следующих меняй номер рецепта и файл:
 
 ```text
-Same style, size and background. Now recipe number 2. After the image, write its slug.
+Same photo style, table, light and camera angle. Now recipe number 2 from batch-01.json. After the image, write its slug.
 ```

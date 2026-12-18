@@ -12,6 +12,9 @@ function recipe(
     cookTimeMinutes: 30,
     servings: 4,
     hasExcludedIngredient: false,
+    category: "MAIN",
+    protein: "VEGETARIAN",
+    isFavorite: false,
     ...changes,
   };
 }
@@ -26,6 +29,7 @@ function input(
     meals: 2,
     forbiddenRecipeIds: [],
     otherLongRecipeCount: 0,
+    preferences: { maxCookTimeMinutes: null, excludedProteins: [] },
     ...changes,
   };
 }
@@ -68,6 +72,16 @@ describe("pickReplacement", () => {
     const recipes = [recipe(1, { cookTimeMinutes: 90 }), recipe(2)];
     expect(pickedIds(input(recipes, { otherLongRecipeCount: 1 }))).toEqual([2]);
     expect(pickedIds(input(recipes, { otherLongRecipeCount: 0 }))).toEqual([1, 2]);
+  });
+
+  it("учитывает время и виды мяса из настроек", () => {
+    const recipes = [
+      recipe(1, { cookTimeMinutes: 45 }),
+      recipe(2, { protein: "PORK" }),
+      recipe(3),
+    ];
+    const preferences = { maxCookTimeMinutes: 30, excludedProteins: ["PORK" as const] };
+    expect(pickedIds(input(recipes, { preferences }))).toEqual([3]);
   });
 
   it("возвращает null, если заменить не на что", () => {

@@ -14,6 +14,7 @@ export function SwapButton({ plannedDishId, title }: SwapButtonProps) {
   return (
     <div className="flex max-w-28 shrink-0 flex-col items-end gap-1 text-right">
       <IconButton
+        variant="ghost"
         label={`Заменить «${title}»`}
         icon={<ArrowRightLeft aria-hidden className={isPending ? "animate-pulse" : ""} />}
         disabled={isPending}

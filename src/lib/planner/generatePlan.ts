@@ -3,13 +3,14 @@ import {
   filterAvailable,
   isLongRecipe,
   MAX_LONG_RECIPES,
-  shuffle,
+  shuffleRecipes,
 } from "./rules";
 import type {
   MealType,
   PlanInput,
   PlannedDishDraft,
   RandomFn,
+  RecipeForPlanning,
   SlotDraft,
   WeekPlanDraft,
 } from "./types";
@@ -34,11 +35,12 @@ export function generatePlan(
   const dishes: PlannedDishDraft[] = [];
   let nextFreeSlot = 0;
   let longRecipeCount = 0;
+  let hasSoup = false;
 
   // Кандидаты в случайном порядке. Взятый рецепт из списка убираем,
   // поэтому повторов за неделю не будет.
-  let candidates = shuffle(
-    filterAvailable(input.recipes, input.lastWeekRecipeIds),
+  let candidates = shuffleRecipes(
+    filterAvailable(input.recipes, input.lastWeekRecipeIds, input.preferences),
     random,
   );
 
@@ -49,12 +51,16 @@ export function generatePlan(
     const allowed = candidates.filter(
       (recipe) => canAddLong || !isLongRecipe(recipe),
     );
-    // Сначала ищем блюдо, которое помещается целиком.
-    // Если такого нет, берём первое и готовим его меньше.
-    const recipe =
-      allowed.find((item) => countMeals(item, peopleCount) <= slotsLeft) ??
-      allowed[0];
+    let recipe = pickNext(allowed, peopleCount, slotsLeft);
     if (!recipe) break; // рецепты закончились, остальные приёмы пустые
+
+    // Хотим хотя бы один суп в неделю. Если супа ещё не было, а после этого
+    // блюда места под него не останется, ставим суп сейчас.
+    const soup = pickNext(allowed.filter(isSoup), peopleCount, slotsLeft);
+    if (!hasSoup && soup) {
+      const slotsAfter = slotsLeft - countMeals(recipe, peopleCount);
+      if (slotsAfter < countMeals(soup, peopleCount)) recipe = soup;
+    }
 
     const meals = Math.min(countMeals(recipe, peopleCount), slotsLeft);
     const dishIndex = dishes.length;
@@ -72,7 +78,9 @@ export function generatePlan(
       slotIndexes,
     });
     if (isLongRecipe(recipe)) longRecipeCount++;
-    candidates = candidates.filter((item) => item.id !== recipe.id);
+    if (isSoup(recipe)) hasSoup = true;
+    const takenId = recipe.id;
+    candidates = candidates.filter((item) => item.id !== takenId);
   }
 
   return { dishes, slots, emptySlotCount: slots.length - nextFreeSlot };
@@ -102,6 +110,24 @@ export function generateVariants(
   }
 
   return variants;
+}
+
+/**
+ * Первое блюдо, которое помещается целиком. Если такого нет,
+ * берём просто первое: его приготовим меньше.
+ */
+function pickNext(
+  recipes: RecipeForPlanning[],
+  peopleCount: number,
+  slotsLeft: number,
+): RecipeForPlanning | undefined {
+  return (
+    recipes.find((recipe) => countMeals(recipe, peopleCount) <= slotsLeft) ?? recipes[0]
+  );
+}
+
+function isSoup(recipe: RecipeForPlanning): boolean {
+  return recipe.category === "SOUP";
 }
 
 /** 14 пустых приёмов по порядку: пн обед, пн ужин, вт обед, ..., вс ужин. */

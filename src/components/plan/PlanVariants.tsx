@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
 import { ErrorMessage } from "@/components/ui/ErrorMessage";
-import { pillClasses } from "@/components/ui/pill";
+import { Segmented } from "@/components/ui/Segmented";
 import { formatWeekday } from "@/lib/format";
 import type { DayView } from "@/lib/planner/planView";
 import { choosePlanAction } from "@/server/actions/plans";
@@ -23,28 +23,30 @@ export function PlanVariants({ variants }: PlanVariantsProps) {
   const { run, isPending, error } = useAction();
   // После «Другие варианты» их может стать меньше, тогда берём первый.
   const selected = variants[selectedIndex] ?? variants[0];
+  const emptyCount = selected.days
+    .flatMap((day) => day.meals)
+    .filter((meal) => !meal.dish).length;
 
   return (
     <>
-      <div role="group" aria-label="Варианты плана" className="grid grid-cols-3 gap-2">
-        {variants.map((variant, index) => (
-          <button
-            key={variant.id}
-            type="button"
-            aria-pressed={variant === selected}
-            onClick={() => setSelectedIndex(index)}
-            className={pillClasses(variant === selected)}
-          >
-            Вариант {index + 1}
-          </button>
-        ))}
-      </div>
+      <Segmented
+        label="Варианты плана"
+        options={variants.map((_, index) => ({ value: index, label: `Вариант ${index + 1}` }))}
+        value={variants.indexOf(selected)}
+        onValueChange={setSelectedIndex}
+      />
 
       <Card className="flex flex-col gap-4">
         <p className="flex items-center gap-2 text-small text-muted">
           <Clock aria-hidden className="size-4" />
           В среднем {selected.averageCookTime} мин на блюдо
         </p>
+        {emptyCount > 0 && (
+          <p className="rounded-md bg-secondary-soft p-3 text-small text-secondary-pressed">
+            Не хватило подходящих рецептов, пустых приёмов: {emptyCount}. Ослабь
+            ограничения в настройках, и план заполнится целиком.
+          </p>
+        )}
         <VariantTable days={selected.days} />
         <Button
           fullWidth

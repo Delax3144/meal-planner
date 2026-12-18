@@ -15,6 +15,14 @@ const recipeSchema = z.strictObject({
     .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "только строчные латинские буквы, цифры и дефис"),
   title: z.string().trim().min(1, "пустое название"),
   cookTimeMinutes: z.number().int().min(1).max(300),
+  // Необязательные: если их нет, импорт определит сам, см. classifyRecipe.ts.
+  category: z.enum(["SOUP", "MAIN"], "категория должна быть SOUP или MAIN").optional(),
+  protein: z
+    .enum(
+      ["CHICKEN", "PORK", "BEEF", "FISH", "VEGETARIAN", "MIXED"],
+      "protein должен быть CHICKEN, PORK, BEEF, FISH, VEGETARIAN или MIXED",
+    )
+    .optional(),
   servings: z.number().int().positive().multipleOf(2, "число порций должно быть чётным"),
   sourceUrl: z.url({ protocol: /^https?$/, error: "нужна ссылка http или https" }),
   ingredients: z.array(ingredientSchema).min(1, "нет ингредиентов"),

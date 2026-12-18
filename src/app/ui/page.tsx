@@ -17,9 +17,10 @@ import { Checkbox } from "@/components/ui/Checkbox";
 import { Chip } from "@/components/ui/Chip";
 import { IconButton } from "@/components/ui/IconButton";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { pillClasses } from "@/components/ui/pill";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { TextInput } from "@/components/ui/TextInput";
-import { StepperDemo, ToggleDemo } from "./demos";
+import { SegmentedDemo, StepperDemo, ToggleDemo } from "./demos";
 
 export const metadata: Metadata = {
   title: "Компоненты",
@@ -50,7 +51,7 @@ const COLORS = [
 
 export default function UiPage() {
   return (
-    <main className="mx-auto flex w-full max-w-[430px] flex-col gap-8 p-4">
+    <main className="mx-auto flex w-full max-w-app bg-background flex-col gap-8 p-4">
       <PageHeader
         title="Компоненты"
         meta={[
@@ -188,6 +189,18 @@ export default function UiPage() {
           <Chip>Остатки</Chip>
           <Chip>Исключено 2</Chip>
           <Chip icon={<Leaf aria-hidden />}>С иконкой</Chip>
+        </div>
+      </Section>
+
+      <Section title="Segmented: выбран ровно один">
+        <SegmentedDemo />
+      </Section>
+
+      <Section title="Pill: фильтр и исключение">
+        <div className="flex flex-wrap gap-2">
+          <span className={`${pillClasses(false)} px-4`}>Выключен</span>
+          <span className={`${pillClasses(true)} px-4`}>Включён</span>
+          <span className={`${pillClasses(true, "exclude")} px-4`}>Не едим</span>
         </div>
       </Section>
 

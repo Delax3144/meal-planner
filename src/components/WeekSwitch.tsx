@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { pillClasses } from "@/components/ui/pill";
+import { segmentClasses, segmentedClasses } from "@/components/ui/segmentClasses";
 import type { WeekChoice } from "@/lib/week";
 
 const WEEKS = [
@@ -15,13 +15,13 @@ type WeekSwitchProps = {
 /** Выбранная неделя хранится в адресе, поэтому не теряется при обновлении страницы. */
 export function WeekSwitch({ path, selected }: WeekSwitchProps) {
   return (
-    <nav aria-label="Неделя" className="grid grid-cols-2 gap-2">
+    <nav aria-label="Неделя" className={segmentedClasses}>
       {WEEKS.map(({ choice, label }) => (
         <Link
           key={choice}
           href={`${path}?week=${choice}`}
           aria-current={choice === selected ? "true" : undefined}
-          className={pillClasses(choice === selected)}
+          className={segmentClasses(choice === selected)}
         >
           {label}
         </Link>

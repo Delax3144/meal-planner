@@ -81,8 +81,8 @@ function PlanSkeleton() {
   return (
     <>
       <Skeleton className="h-20" />
-      <Skeleton className="h-11" />
-      <Skeleton className="h-48" />
+      <Skeleton className="h-13 rounded-full" />
+      <Skeleton className="h-72" />
       <Skeleton className="h-48" />
     </>
   );

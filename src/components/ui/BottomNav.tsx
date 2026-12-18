@@ -31,7 +31,7 @@ export function BottomNav({ activePath, className }: BottomNavProps) {
     <nav
       aria-label="Основное меню"
       className={cn(
-        "grid grid-cols-4 rounded-lg border border-border bg-surface p-2 shadow-low",
+        "grid grid-cols-4 border-t border-border bg-surface px-2 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))]",
         className,
       )}
     >
